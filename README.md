@@ -9,10 +9,11 @@ There is no `main` method or user interface: the code is executed only through t
 mvn test
 ```
 
+
 ## Roadmap
 
 - [x] Project setup (Maven + JUnit 5)
-- [ ] Exception hierarchy
+- [x] Exception hierarchy
 - [ ] Menu items (food, drinks, desserts) and menu
 - [ ] Customer and order (add / remove item, total, cancel)
 - [ ] Payment methods with different rules (Strategy pattern)
