@@ -9,12 +9,19 @@ There is no `main` method or user interface: the code is executed only through t
 mvn test
 ```
 
+## Package structure
+
+```
+com.restaurant
+├── exception   # RestaurantException (base) and specific exceptions
+└── model       # MenuItem (Food, Drink, Dessert), Menu, ...
+```
 
 ## Roadmap
 
 - [x] Project setup (Maven + JUnit 5)
 - [x] Exception hierarchy
-- [ ] Menu items (food, drinks, desserts) and menu
+- [x] Menu items (food, drinks, desserts) and menu
 - [ ] Customer and order (add / remove item, total, cancel)
 - [ ] Payment methods with different rules (Strategy pattern)
 - [ ] Order status notifications (Observer pattern)
