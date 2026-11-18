@@ -14,7 +14,7 @@ mvn test
 ```
 com.restaurant
 ├── exception   # RestaurantException (base) and specific exceptions
-└── model       # MenuItem (Food, Drink, Dessert), Menu, ...
+└── model       # MenuItem (Food, Drink, Dessert), Menu, Customer, Order
 ```
 
 ## Roadmap
@@ -22,7 +22,7 @@ com.restaurant
 - [x] Project setup (Maven + JUnit 5)
 - [x] Exception hierarchy
 - [x] Menu items (food, drinks, desserts) and menu
-- [ ] Customer and order (add / remove item, total, cancel)
+- [x] Customer and order (add / remove item, total, cancel)
 - [ ] Payment methods with different rules (Strategy pattern)
 - [ ] Order status notifications (Observer pattern)
 - [ ] Restaurant service that connects menu, orders and payments
