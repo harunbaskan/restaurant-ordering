@@ -14,8 +14,16 @@ mvn test
 ```
 com.restaurant
 ├── exception   # RestaurantException (base) and specific exceptions
-└── model       # MenuItem (Food, Drink, Dessert), Menu, Customer, Order
+├── model       # MenuItem (Food, Drink, Dessert), Menu, Customer, Order
+└── payment     # PaymentMethod (Strategy): CashPayment, CreditCardPayment
 ```
+
+## Payment rules
+
+| Method | Rule |
+|---|---|
+| Cash | Cash given must be at least the total, change is returned |
+| Credit card | Card must not be expired on the payment date, amount must fit the available limit, no change |
 
 ## Roadmap
 
@@ -23,6 +31,6 @@ com.restaurant
 - [x] Exception hierarchy
 - [x] Menu items (food, drinks, desserts) and menu
 - [x] Customer and order (add / remove item, total, cancel)
-- [ ] Payment methods with different rules (Strategy pattern)
+- [x] Payment methods with different rules (Strategy pattern)
 - [ ] Order status notifications (Observer pattern)
 - [ ] Restaurant service that connects menu, orders and payments

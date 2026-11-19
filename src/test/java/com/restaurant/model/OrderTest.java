@@ -1,8 +1,13 @@
 package com.restaurant.model;
 
+import com.restaurant.exception.EmptyOrderException;
+import com.restaurant.exception.InsufficientCashException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.OrderNotModifiableException;
+import com.restaurant.payment.CashPayment;
+import com.restaurant.payment.Payment;
+import com.restaurant.payment.PaymentMethod;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -93,5 +99,59 @@ class OrderTest {
         order.addItem(burger, 1);
         order.cancel();
         assertThrows(OrderNotModifiableException.class, () -> order.removeItem("F1"));
+    }
+
+    @Test
+    void payingOrderChangesStatusToPaid() {
+        order.addItem(burger, 1);
+        order.pay(new CashPayment(new BigDecimal("300.00")), LocalDate.of(2026, 11, 19));
+        assertEquals(OrderStatus.PAID, order.getStatus());
+    }
+
+    @Test
+    void orderPassesItsTotalToThePaymentMethod() {
+        order.addItem(burger, 2);
+        order.addItem(ayran, 1);
+        // A fake strategy written as a lambda: Order only depends on the interface.
+        PaymentMethod fake = (amount, date) -> new Payment("FAKE", amount, BigDecimal.ZERO, date);
+        Payment payment = order.pay(fake, LocalDate.of(2026, 11, 19));
+        assertEquals(new BigDecimal("540.00"), payment.amountPaid());
+    }
+
+    @Test
+    void paidOrderKeepsItsPayment() {
+        order.addItem(burger, 1);
+        order.pay(new CashPayment(new BigDecimal("300.00")), LocalDate.of(2026, 11, 19));
+        assertTrue(order.getPayment().isPresent());
+    }
+
+    @Test
+    void payingEmptyOrderThrowsEmptyOrderException() {
+        assertThrows(EmptyOrderException.class,
+                () -> order.pay(new CashPayment(new BigDecimal("100.00")), LocalDate.of(2026, 11, 19)));
+    }
+
+    @Test
+    void payingPaidOrderAgainThrowsOrderNotModifiableException() {
+        order.addItem(burger, 1);
+        order.pay(new CashPayment(new BigDecimal("300.00")), LocalDate.of(2026, 11, 19));
+        assertThrows(OrderNotModifiableException.class,
+                () -> order.pay(new CashPayment(new BigDecimal("300.00")), LocalDate.of(2026, 11, 19)));
+    }
+
+    @Test
+    void cancellingPaidOrderThrowsOrderNotModifiableException() {
+        order.addItem(burger, 1);
+        order.pay(new CashPayment(new BigDecimal("300.00")), LocalDate.of(2026, 11, 19));
+        assertThrows(OrderNotModifiableException.class, () -> order.cancel());
+    }
+
+    @Test
+    void failedPaymentKeepsOrderOpen() {
+        order.addItem(burger, 1);
+        assertThrows(InsufficientCashException.class,
+                () -> order.pay(new CashPayment(new BigDecimal("10.00")), LocalDate.of(2026, 11, 19)));
+        assertEquals(OrderStatus.OPEN, order.getStatus());
+        assertFalse(order.getPayment().isPresent());
     }
 }

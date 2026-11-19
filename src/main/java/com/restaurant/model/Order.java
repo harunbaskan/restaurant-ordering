@@ -1,14 +1,18 @@
 package com.restaurant.model;
 
+import com.restaurant.exception.EmptyOrderException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.OrderNotModifiableException;
+import com.restaurant.payment.Payment;
+import com.restaurant.payment.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * An order of one customer. Only an OPEN order can be changed.
@@ -21,6 +25,7 @@ public class Order {
     private final LocalDate orderDate;
     private final Map<String, OrderLine> lines = new LinkedHashMap<>();
     private OrderStatus status = OrderStatus.OPEN;
+    private Payment payment;
 
     public Order(String id, Customer customer, LocalDate orderDate) {
         this.id = id;
@@ -49,6 +54,25 @@ public class Order {
         return lines.values().stream()
                 .map(OrderLine::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
+     * Pays the order with the given payment method (Strategy pattern).
+     * Order does not know if it is cash or card: it depends on the PaymentMethod abstraction.
+     * If the payment fails, the exception is thrown and the order stays OPEN.
+     */
+    public Payment pay(PaymentMethod method, LocalDate paymentDate) {
+        ensureOpen();
+        if (lines.isEmpty()) {
+            throw new EmptyOrderException("Order " + id + " has no items and cannot be paid");
+        }
+        payment = method.pay(getTotal(), paymentDate);
+        status = OrderStatus.PAID;
+        return payment;
+    }
+
+    public Optional<Payment> getPayment() {
+        return Optional.ofNullable(payment);
     }
 
     public void cancel() {
