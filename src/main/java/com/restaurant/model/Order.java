@@ -4,11 +4,13 @@ import com.restaurant.exception.EmptyOrderException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.OrderNotModifiableException;
+import com.restaurant.observer.OrderListener;
 import com.restaurant.payment.Payment;
 import com.restaurant.payment.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +28,27 @@ public class Order {
     private final Map<String, OrderLine> lines = new LinkedHashMap<>();
     private OrderStatus status = OrderStatus.OPEN;
     private Payment payment;
+    private final List<OrderListener> listeners = new ArrayList<>();
 
     public Order(String id, Customer customer, LocalDate orderDate) {
         this.id = id;
         this.customer = customer;
         this.orderDate = orderDate;
+    }
+
+    /** Observer pattern: register a listener that is told about status changes. */
+    public void addListener(OrderListener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(OrderListener listener) {
+        listeners.remove(listener);
+    }
+
+    private void changeStatus(OrderStatus newStatus) {
+        OrderStatus oldStatus = status;
+        status = newStatus;
+        listeners.forEach(listener -> listener.onStatusChanged(this, oldStatus, newStatus));
     }
 
     public void addItem(MenuItem item, int quantity) {
@@ -67,7 +85,7 @@ public class Order {
             throw new EmptyOrderException("Order " + id + " has no items and cannot be paid");
         }
         payment = method.pay(getTotal(), paymentDate);
-        status = OrderStatus.PAID;
+        changeStatus(OrderStatus.PAID);
         return payment;
     }
 
@@ -77,7 +95,7 @@ public class Order {
 
     public void cancel() {
         ensureOpen();
-        status = OrderStatus.CANCELLED;
+        changeStatus(OrderStatus.CANCELLED);
     }
 
     public boolean isEmpty() {
