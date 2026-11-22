@@ -15,6 +15,7 @@ mvn test
 com.restaurant
 ├── exception   # RestaurantException (base) and specific exceptions
 ├── model       # MenuItem (Food, Drink, Dessert), Menu, Customer, Order
+├── observer    # OrderListener (Observer): KitchenQueue, CustomerNotifier
 └── payment     # PaymentMethod (Strategy): CashPayment, CreditCardPayment
 ```
 
@@ -25,6 +26,12 @@ com.restaurant
 | Cash | Cash given must be at least the total, change is returned |
 | Credit card | Card must not be expired on the payment date, amount must fit the available limit, no change |
 
+## Design patterns
+
+- **Strategy** – `PaymentMethod` lets an order be paid with cash or credit card, each with its own rules.
+- **Observer** – `OrderListener`s registered on an order are notified when it is paid or cancelled.
+  `KitchenQueue` collects paid orders to prepare, `CustomerNotifier` keeps messages for the customer.
+
 ## Roadmap
 
 - [x] Project setup (Maven + JUnit 5)
@@ -32,5 +39,5 @@ com.restaurant
 - [x] Menu items (food, drinks, desserts) and menu
 - [x] Customer and order (add / remove item, total, cancel)
 - [x] Payment methods with different rules (Strategy pattern)
-- [ ] Order status notifications (Observer pattern)
+- [x] Order status notifications (Observer pattern)
 - [ ] Restaurant service that connects menu, orders and payments
