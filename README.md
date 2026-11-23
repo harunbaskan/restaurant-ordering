@@ -16,7 +16,8 @@ com.restaurant
 ├── exception   # RestaurantException (base) and specific exceptions
 ├── model       # MenuItem (Food, Drink, Dessert), Menu, Customer, Order
 ├── observer    # OrderListener (Observer): KitchenQueue, CustomerNotifier
-└── payment     # PaymentMethod (Strategy): CashPayment, CreditCardPayment
+├── payment     # PaymentMethod (Strategy): CashPayment, CreditCardPayment
+└── service     # RestaurantService: get menu, create / pay / cancel orders, daily revenue
 ```
 
 ## Payment rules
@@ -40,4 +41,4 @@ com.restaurant
 - [x] Customer and order (add / remove item, total, cancel)
 - [x] Payment methods with different rules (Strategy pattern)
 - [x] Order status notifications (Observer pattern)
-- [ ] Restaurant service that connects menu, orders and payments
+- [x] Restaurant service that connects menu, orders and payments
