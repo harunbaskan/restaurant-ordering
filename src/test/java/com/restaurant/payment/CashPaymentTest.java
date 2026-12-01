@@ -1,6 +1,7 @@
 package com.restaurant.payment;
 
 import com.restaurant.exception.InsufficientCashException;
+import com.restaurant.exception.InvalidPaymentException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -29,5 +30,15 @@ class CashPaymentTest {
     void payingWithLessCashThrowsInsufficientCashException() {
         CashPayment cash = new CashPayment(new BigDecimal("100.00"));
         assertThrows(InsufficientCashException.class, () -> cash.pay(new BigDecimal("340.00"), TODAY));
+    }
+
+    @Test
+    void creatingCashPaymentWithZeroCashThrowsInvalidPaymentException() {
+        assertThrows(InvalidPaymentException.class, () -> new CashPayment(BigDecimal.ZERO));
+    }
+
+    @Test
+    void creatingCashPaymentWithNegativeCashThrowsInvalidPaymentException() {
+        assertThrows(InvalidPaymentException.class, () -> new CashPayment(new BigDecimal("-50")));
     }
 }

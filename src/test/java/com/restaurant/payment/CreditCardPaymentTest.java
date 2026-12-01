@@ -2,6 +2,7 @@ package com.restaurant.payment;
 
 import com.restaurant.exception.CardExpiredException;
 import com.restaurant.exception.CardLimitExceededException;
+import com.restaurant.exception.InvalidPaymentException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -47,5 +48,17 @@ class CreditCardPaymentTest {
     void payingMoreThanLimitThrowsCardLimitExceededException() {
         CreditCardPayment card = new CreditCardPayment(EXPIRY, new BigDecimal("100.00"));
         assertThrows(CardLimitExceededException.class, () -> card.pay(new BigDecimal("340.00"), TODAY));
+    }
+
+    @Test
+    void creatingCardWithoutExpiryDateThrowsInvalidPaymentException() {
+        assertThrows(InvalidPaymentException.class,
+                () -> new CreditCardPayment(null, new BigDecimal("1000.00")));
+    }
+
+    @Test
+    void creatingCardWithNegativeLimitThrowsInvalidPaymentException() {
+        assertThrows(InvalidPaymentException.class,
+                () -> new CreditCardPayment(EXPIRY, new BigDecimal("-1")));
     }
 }

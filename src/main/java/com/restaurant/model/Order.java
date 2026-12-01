@@ -1,6 +1,7 @@
 package com.restaurant.model;
 
 import com.restaurant.exception.EmptyOrderException;
+import com.restaurant.exception.InvalidOrderException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.OrderNotModifiableException;
@@ -31,6 +32,15 @@ public class Order {
     private final List<OrderListener> listeners = new ArrayList<>();
 
     public Order(String id, Customer customer, LocalDate orderDate) {
+        if (id == null || id.isBlank()) {
+            throw new InvalidOrderException("Order id cannot be empty");
+        }
+        if (customer == null) {
+            throw new InvalidOrderException("Order " + id + " must have a customer");
+        }
+        if (orderDate == null) {
+            throw new InvalidOrderException("Order " + id + " must have an order date");
+        }
         this.id = id;
         this.customer = customer;
         this.orderDate = orderDate;

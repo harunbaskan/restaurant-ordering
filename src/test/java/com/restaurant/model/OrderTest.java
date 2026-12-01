@@ -2,6 +2,7 @@ package com.restaurant.model;
 
 import com.restaurant.exception.EmptyOrderException;
 import com.restaurant.exception.InsufficientCashException;
+import com.restaurant.exception.InvalidOrderException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.OrderNotModifiableException;
@@ -153,5 +154,23 @@ class OrderTest {
                 () -> order.pay(new CashPayment(new BigDecimal("10.00")), LocalDate.of(2026, 11, 19)));
         assertEquals(OrderStatus.OPEN, order.getStatus());
         assertFalse(order.getPayment().isPresent());
+    }
+
+    @Test
+    void creatingOrderWithEmptyIdThrowsInvalidOrderException() {
+        assertThrows(InvalidOrderException.class,
+                () -> new Order("", new Customer("C1", "Ali"), LocalDate.of(2026, 12, 1)));
+    }
+
+    @Test
+    void creatingOrderWithoutCustomerThrowsInvalidOrderException() {
+        assertThrows(InvalidOrderException.class,
+                () -> new Order("O2", null, LocalDate.of(2026, 12, 1)));
+    }
+
+    @Test
+    void creatingOrderWithoutDateThrowsInvalidOrderException() {
+        assertThrows(InvalidOrderException.class,
+                () -> new Order("O2", new Customer("C1", "Ali"), null));
     }
 }

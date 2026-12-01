@@ -1,6 +1,7 @@
 package com.restaurant.payment;
 
 import com.restaurant.exception.InsufficientCashException;
+import com.restaurant.exception.InvalidPaymentException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,6 +12,9 @@ public class CashPayment implements PaymentMethod {
     private final BigDecimal cashGiven;
 
     public CashPayment(BigDecimal cashGiven) {
+        if (cashGiven == null || cashGiven.signum() <= 0) {
+            throw new InvalidPaymentException("Cash given must be greater than zero");
+        }
         this.cashGiven = cashGiven;
     }
 
