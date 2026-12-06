@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,5 +76,33 @@ class MenuTest {
     void returnedMenuListCannotBeModified() {
         menu.addItem(burger);
         assertThrows(UnsupportedOperationException.class, () -> menu.getItems().add(ayran));
+    }
+
+    @Test
+    void removedItemIsNoLongerInMenu() {
+        menu.addItem(burger);
+        menu.addItem(ayran);
+        menu.removeItem("F1");
+        assertEquals(List.of(ayran), menu.getItems());
+    }
+
+    @Test
+    void removingUnknownItemThrowsMenuItemNotFoundException() {
+        assertThrows(MenuItemNotFoundException.class, () -> menu.removeItem("X99"));
+    }
+
+    @Test
+    void getCheapestInReturnsLowestPricedItemOfCategory() {
+        MenuItem water = new Drink("D2", "Water", new BigDecimal("15.00"));
+        menu.addItem(ayran);
+        menu.addItem(water);
+        menu.addItem(burger);
+        assertEquals(water, menu.getCheapestIn(Category.DRINK).orElseThrow());
+    }
+
+    @Test
+    void getCheapestInReturnsEmptyWhenCategoryHasNoItems() {
+        menu.addItem(burger);
+        assertFalse(menu.getCheapestIn(Category.DESSERT).isPresent());
     }
 }
