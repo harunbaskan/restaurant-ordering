@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Observer: keeps a message for the customer every time their order changes status.
- * (No System.out: messages are stored so tests can check them.)
+ * Nothing is printed: messages are stored so tests can check them.
  */
 public class CustomerNotifier implements OrderListener {
 

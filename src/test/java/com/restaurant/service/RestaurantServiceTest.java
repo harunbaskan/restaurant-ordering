@@ -1,8 +1,11 @@
 package com.restaurant.service;
 
+import com.restaurant.exception.CardExpiredException;
 import com.restaurant.exception.DuplicateOrderException;
+import com.restaurant.exception.ItemNotInOrderException;
 import com.restaurant.exception.MenuItemNotFoundException;
 import com.restaurant.exception.OrderNotFoundException;
+import com.restaurant.exception.OrderNotModifiableException;
 import com.restaurant.model.Customer;
 import com.restaurant.model.Dessert;
 import com.restaurant.model.Drink;
@@ -21,6 +24,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RestaurantServiceTest {
 
@@ -141,5 +145,49 @@ class RestaurantServiceTest {
     @Test
     void revenueOfDayWithoutPaymentsIsZero() {
         assertEquals(BigDecimal.ZERO, service.getRevenueOn(TODAY));
+    }
+
+    @Test
+    void removingItemNotInOrderThroughServiceThrowsItemNotInOrderException() {
+        service.createOrder("O1", ali, TODAY);
+        assertThrows(ItemNotInOrderException.class, () -> service.removeItemFromOrder("O1", "F1"));
+    }
+
+    @Test
+    void totalOfUnknownOrderThrowsOrderNotFoundException() {
+        assertThrows(OrderNotFoundException.class, () -> service.getOrderTotal("O9"));
+    }
+
+    @Test
+    void failedPaymentThroughServiceKeepsOrderOutOfKitchen() {
+        service.createOrder("O1", ali, TODAY);
+        service.addItemToOrder("O1", "F1", 1);
+        CreditCardPayment expiredCard = new CreditCardPayment(TODAY.minusDays(1), new BigDecimal("1000.00"));
+        assertThrows(CardExpiredException.class, () -> service.payOrder("O1", expiredCard, TODAY));
+        assertTrue(kitchen.getPendingOrders().isEmpty());
+    }
+
+    @Test
+    void payingUnknownOrderThrowsOrderNotFoundException() {
+        assertThrows(OrderNotFoundException.class,
+                () -> service.payOrder("O9", new CashPayment(new BigDecimal("100.00")), TODAY));
+    }
+
+    @Test
+    void cancellingCancelledOrderThroughServiceThrowsOrderNotModifiableException() {
+        service.createOrder("O1", ali, TODAY);
+        service.cancelOrder("O1");
+        assertThrows(OrderNotModifiableException.class, () -> service.cancelOrder("O1"));
+    }
+
+    @Test
+    void cancellingUnknownOrderThrowsOrderNotFoundException() {
+        assertThrows(OrderNotFoundException.class, () -> service.cancelOrder("O9"));
+    }
+
+    @Test
+    void getOrdersOfCustomerWithoutOrdersReturnsEmptyList() {
+        service.createOrder("O1", ali, TODAY);
+        assertTrue(service.getOrdersOf("C2").isEmpty());
     }
 }
